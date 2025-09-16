@@ -1,0 +1,325 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PM Internship Scheme — Matchmaking Prototype</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa7bd; --accent:#7c5cff; --glass: rgba(255,255,255,0.04);
+      --success:#22c55e; --danger:#ff6b6b;
+      font-synthesis: none;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;color:#e6eef8;background:linear-gradient(180deg,#071022 0%, #0b1020 60%);-webkit-font-smoothing:antialiased}
+    .container{max-width:1100px;margin:32px auto;padding:28px}header{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#4cc9f0);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;box-shadow:0 8px 30px rgba(124,92,255,0.18)}
+h1{font-size:20px;margin:0}
+p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+.grid{display:grid;grid-template-columns:1fr 420px;gap:20px}
+.card{background:linear-gradient(180deg,var(--card), rgba(255,255,255,0.02));border-radius:12px;padding:18px;box-shadow:0 6px 28px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+
+.form-row{display:flex;gap:10px;margin-bottom:12px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+input[type=text],select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#eef;padding-right:10px}
+textarea{min-height:80px;resize:vertical}
+button{background:var(--accent);border:none;color:white;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+
+.small{font-size:12px;color:var(--muted)}
+
+.match-results{margin-top:14px}
+.candidate, .company{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;background:var(--glass);margin-bottom:10px;border:1px solid rgba(255,255,255,0.02)}
+.avatar{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#5de4be,#7c5cff);display:flex;align-items:center;justify-content:center;color:#051225;font-weight:700}
+.muted{color:var(--muted)}
+
+.tech-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:999px;font-size:12px;color:#dfe9ff;border:1px solid rgba(255,255,255,0.02)}
+
+.right-column .card + .card{margin-top:16px}
+.specs li{margin-bottom:8px;color:var(--muted);font-size:13px}
+
+footer{margin-top:18px;color:var(--muted);font-size:13px}
+
+/* responsive */
+@media (max-width:980px){.grid{grid-template-columns:1fr;}.right-column{order:2}.left-column{order:1}}
+
+/* little UI extras */
+.stat-row{display:flex;gap:12px;margin-top:12px}
+.stat{flex:1;padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));text-align:center}
+.stat strong{display:block;font-size:18px}
+
+.tag-bal{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.03);font-size:12px;margin-left:6px}
+
+/* tooltip */
+.hint{font-size:11px;color:var(--muted)}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">PM</div>
+      <div>
+        <h1>PM Internship — Matchmaking Prototype</h1>
+        <p class="lead">Prototype UI demonstrating student ↔ industry matchmaking, technical specs and a simple simulated engine.</p>
+      </div>
+    </header><div class="grid">
+  <div class="left-column">
+    <section class="card">
+      <h3>Quick Student Form</h3>
+      <p class="small">Fill sample student profile and click <strong>Find Matches</strong>.</p>
+
+      <div style="margin-top:12px">
+        <label>Full name</label>
+        <input id="stuName" type="text" placeholder="e.g. Saurabh Kumar" value="saurabh kumar">
+      </div>
+
+      <div class="form-row" style="margin-top:10px">
+        <div style="flex:1">
+          <label>Location (city/district)</label>
+          <input id="stuLoc" type="text" placeholder="e.g. uttrakhand" value="uttrakhand">
+        </div>
+        <div style="width:140px">
+          <label>Category</label>
+          <select id="stuCategory">
+            <option value="general">General</option>
+            <option value="sc">SC</option>
+            <option value="st">ST</option>
+            <option value="obc">OBC</option>
+            <option value="rural">Rural</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:10px">
+        <label>Skills (comma separated)</label>
+        <input id="stuSkills" type="text" value="Python,Data Analysis,SQL">
+        <div class="small hint">Tip: include strong keywords to improve matching.</div>
+      </div>
+
+      <div class="form-row" style="margin-top:12px">
+        <div style="flex:1">
+          <label>Preferred sector</label>
+          <select id="stuSector">
+            <option>IT</option>
+            <option>Data Science</option>
+            <option>Manufacturing</option>
+            <option>Healthcare</option>
+            <option>Public Policy</option>
+          </select>
+        </div>
+        <div style="width:140px">
+          <label>Max Distance (km)</label>
+          <input id="stuDistance" type="text" value="50">
+        </div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+        <button onclick="findMatches()">Find Matches</button>
+        <button class="ghost" onclick="fillSampleCompany()">Load sample companies</button>
+        <div class="small" style="margin-left:auto">Simulated engine • client-side</div>
+      </div>
+
+      <div class="match-results" id="results"></div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <h3>How the matchmaking works (simple)</h3>
+      <ol style="color:var(--muted);font-size:13px;margin-top:6px">
+        <li>Normalize skills (lowercase, trim) and compute overlap score.</li>
+        <li>Location score: exact city match + distance threshold.</li>
+        <li>Sector preference: boost matches in preferred sector.</li>
+        <li>Affirmative boost: give score boost if student belongs to underrepresented category and company has seats reserved.</li>
+        <li>Capacity check: don't propose more candidates than seats; show top-N by score.</li>
+      </ol>
+
+      <div class="stat-row">
+        <div class="stat"><strong id="statCompanies">0</strong><span class="small">Companies loaded</span></div>
+        <div class="stat"><strong id="statSeats">0</strong><span class="small">Total seats</span></div>
+        <div class="stat"><strong id="statMatches">0</strong><span class="small">Matches shown</span></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <h3>Technical / Implementation Notes</h3>
+      <ul class="specs">
+        <li><strong>Frontend:</strong> HTML + CSS + Vanilla JS (or React for production)</li>
+        <li><strong>Backend:</strong> Node.js / Django / Flask with REST APIs</li>
+        <li><strong>DB:</strong> PostgreSQL / MongoDB — student, company, internships, audit logs</li>
+        <li><strong>ML:</strong> Lightweight scoring (TF-IDF, cosine) + classifier for suitability; fairness layer to enforce quotas</li>
+        <li><strong>Fairness:</strong> Constraint-based post-processing (group quotas) or in-algorithm regularization</li>
+        <li><strong>Scale:</strong> Batch matching via Spark or vector DB (Milvus/FAISS) for large scale</li>
+        <li><strong>Security:</strong> Auth (OAuth), role-based access, PII encryption, audit logs</li>
+        <li><strong>Monitoring:</strong> Telemetry for selection fairness, latency, acceptance rates</li>
+      </ul>
+    </section>
+  </div>
+
+  <aside class="right-column">
+    <div class="card">
+      <h3>Companies / Internship Posts</h3>
+      <p class="small">You can paste company JSON in the console or click <em>Load sample companies</em>.</p>
+      <div id="companyList" style="margin-top:12px"></div>
+
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="ghost" onclick="downloadSample()">Download sample JSON</button>
+        <button onclick="clearCompanies()">Clear</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>Important Data Fields</h3>
+      <div class="small" style="margin-top:8px">
+        These fields should be collected and validated for each student & internship post:
+        <div class="tech-list" style="margin-top:8px">
+          <span class="chip">student_id</span><span class="chip">name</span><span class="chip">skills</span>
+          <span class="chip">qualification</span><span class="chip">location</span><span class="chip">category</span>
+          <span class="chip">preferred_sector</span><span class="chip">availability_dates</span><span class="chip">resume_url</span>
+        </div>
+      </div>
+
+      <h4 style="margin-top:12px">Internship Post</h4>
+      <ul class="specs">
+        <li><strong>company_id</strong> • company_name</li>
+        <li><strong>role_title</strong> • required_skills</li>
+        <li><strong>location</strong> • seats_total • seats_reserved_for_quotas</li>
+        <li><strong>duration</strong> • start_date • stipend</li>
+      </ul>
+    </div>
+
+  </aside>
+</div>
+
+<footer>
+  Prototype —"This open-source platform allows students to explore and search for suitable opportunities and companies, helping them secure the best internship matches with ease."😎
+</footer>
+
+  </div>  <script>
+    // Sample company dataset (in-memory). In production this comes from backend.
+    let companies = [];
+
+    function fillSampleCompany(){
+      companies = [
+        {id:1,name:'DataByte Solutions',location:'Delhi',sector:'Data Science',skills:['python','data analysis','sql'],seats:3,reserved:{rural:1,sc:0,st:0,obc:0}},
+        {id:2,name:'GreenManufacture',location:'Noida',sector:'Manufacturing',skills:['mechanical','cad','automation'],seats:2,reserved:{rural:0,sc:0,st:0,obc:1}},
+        {id:3,name:'HealthPlus Clinic',location:'Delhi',sector:'Healthcare',skills:['biology','data entry'],seats:1,reserved:{}},
+        {id:4,name:'BlueWeb Pvt Ltd',location:'Gurgaon',sector:'IT',skills:['javascript','react','nodejs'],seats:4,reserved:{rural:1}},
+      ];
+      renderCompanies();
+    }
+
+    function renderCompanies(){
+      const el = document.getElementById('companyList');
+      el.innerHTML = '';
+      let totalSeats=0;
+      companies.forEach(c=>{
+        totalSeats += c.seats;
+        const div = document.createElement('div');
+        div.className='company';
+        div.innerHTML = <div class='avatar'>${c.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div><div><strong>${c.name}</strong><div class='muted'>${c.sector} • ${c.location} • seats: ${c.seats}</div><div class='tech-list'>${c.skills.map(s=><span class='chip'>${s}</span>).join('')}</div></div>;
+        el.appendChild(div);
+      })
+      document.getElementById('statCompanies').innerText = companies.length;
+      document.getElementById('statSeats').innerText = totalSeats;
+    }
+
+    function clearCompanies(){ companies = []; renderCompanies(); document.getElementById('results').innerHTML=''; document.getElementById('statMatches').innerText='0'; }
+
+    function normalize(str){ return str.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean); }
+
+    // Basic matching algorithm (client-side simulation)
+    function scoreCandidateForCompany(candidate, company){
+      // skills overlap
+      const candSkills = candidate.skills;
+      const compSkills = company.skills || [];
+      let skillOverlap = 0;
+      compSkills.forEach(s=>{ if(candSkills.includes(s)) skillOverlap++; });
+      const skillScore = skillOverlap / Math.max(compSkills.length,1); // 0..1
+
+      // location score
+      let locationScore = 0;
+      if(candidate.location === company.location) locationScore = 1;
+      else locationScore = candidate.maxDistance >= 50 ? 0.6 : 0; // naive distance estimate
+
+      // sector preference
+      const sectorBoost = candidate.preferredSector.toLowerCase() === company.sector.toLowerCase() ? 0.15 : 0;
+
+      // affirmative boost
+      let affBoost = 0;
+      if(candidate.category !== 'general'){
+        // if company has reserved seat for this category
+        const reserved = company.reserved && company.reserved[candidate.category];
+        if(reserved && reserved>0) affBoost = 0.2;
+        else affBoost = 0.05; // small boost for underrepresented
+      }
+
+      // final weighted score
+      const final = (skillScore*0.6) + (locationScore*0.2) + sectorBoost + affBoost;
+      return Math.round(final*100)/100;
+    }
+
+    function findMatches(){
+      const name = document.getElementById('stuName').value.trim();
+      const location = document.getElementById('stuLoc').value.trim();
+      const category = document.getElementById('stuCategory').value;
+      const skills = normalize(document.getElementById('stuSkills').value);
+      const preferredSector = document.getElementById('stuSector').value;
+      const maxDistance = Number(document.getElementById('stuDistance').value) || 0;
+
+      const candidate = {name,location,category,skills,preferredSector,maxDistance};
+
+      if(!companies.length){ alert('No companies loaded. Click "Load sample companies"'); return; }
+
+      let scored = companies.map(c=>({company:c,score:scoreCandidateForCompany(candidate,c)}));
+      // filter low scores
+      scored = scored.filter(s=>s.score>0).sort((a,b)=>b.score-a.score);
+
+      // seats enforcement: for demo we'll show top 5
+      const top = scored.slice(0,5);
+
+      const out = document.getElementById('results'); out.innerHTML='';
+      if(!top.length){ out.innerHTML = '<div class="small muted">No suitable matches found. Try adjusting skills or distance.</div>'; document.getElementById('statMatches').innerText='0'; return; }
+
+      top.forEach(item=>{
+        const c = item.company;
+        const row = document.createElement('div');
+        row.className='candidate';
+        row.innerHTML = `<div class='avatar'>${c.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div>
+          <div style='flex:1'>
+            <strong>${c.name}</strong>
+            <div class='muted'>${c.sector} • ${c.location}</div>
+            <div class='tech-list'>${c.skills.map(s=><span class='chip'>${s}</span>).join('')}</div>
+          </div>
+          <div style='text-align:right'>
+            <div style='font-weight:700;font-size:18px'>${item.score*100}%</div>
+            <div class='muted' style='font-size:12px'>suitability</div>
+            <div style='margin-top:8px'>
+              <button class='ghost' onclick='applyMock(${c.id})'>Apply</button>
+            </div>
+          </div>`;
+        out.appendChild(row);
+      })
+
+      document.getElementById('statMatches').innerText = top.length;
+    }
+
+    function applyMock(id){
+      const c = companies.find(x=>x.id===id);
+      if(!c) return;
+      alert('Application sent to ' + c.name + '\n(This is a demo; in production this calls an API)');
+    }
+
+    function downloadSample(){
+      if(!companies.length) fillSampleCompany();
+      const blob = new Blob([JSON.stringify(companies,null,2)],{type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'companies_sample.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    // auto-load one sample for convenience
+    fillSampleCompany();
+  </script></body>
+</html>
